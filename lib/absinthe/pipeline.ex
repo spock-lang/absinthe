@@ -283,7 +283,9 @@ defmodule Absinthe.Pipeline do
   """
   @spec replace(t, Phase.t(), phase_config_t) :: t
   def replace(pipeline, phase, replacement) do
-    Enum.map(pipeline, fn candidate ->
+    pipeline
+    |> List.flatten()
+    |> Enum.map(fn candidate ->
       case match_phase?(phase, candidate) do
         true ->
           case phase_invocation(candidate) do
@@ -336,6 +338,7 @@ defmodule Absinthe.Pipeline do
   @spec without(t, Phase.t()) :: t
   def without(pipeline, phase) do
     pipeline
+    |> List.flatten()
     |> Enum.filter(&(not match_phase?(phase, &1)))
   end
 
@@ -401,7 +404,9 @@ defmodule Absinthe.Pipeline do
   end
 
   def reject(pipeline, fun) do
-    Enum.reject(pipeline, fn
+    pipeline
+    |> List.flatten()
+    |> Enum.reject(fn
       {phase, _} -> fun.(phase)
       phase -> fun.(phase)
     end)
