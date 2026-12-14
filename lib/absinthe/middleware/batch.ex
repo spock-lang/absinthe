@@ -108,7 +108,7 @@ defmodule Absinthe.Middleware.Batch do
     %{
       res
       | state: :suspended,
-        middleware: [{__MODULE__, {batch_key, post_batch_fun}} | res.middleware],
+        middleware: [{__MODULE__, {{batch_key, batch_opts}, post_batch_fun}} | res.middleware],
         acc: acc
     }
   end
@@ -163,7 +163,7 @@ defmodule Absinthe.Middleware.Batch do
         result = {batch_fun, batch_result}
         emit_stop_event(duration, end_time_mono, metadata, result)
 
-        result
+        {{batch_fun, batch_opts}, batch_result}
 
       {:ok, {:exception, kind, reason, stacktrace}} ->
         end_time_mono = System.monotonic_time()
