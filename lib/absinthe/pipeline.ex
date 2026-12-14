@@ -223,12 +223,11 @@ defmodule Absinthe.Pipeline do
   """
   @spec before(t, phase_config_t) :: t
   def before(pipeline, phase) do
-    result =
-      List.flatten(pipeline)
-      |> Enum.take_while(&(!match_phase?(phase, &1)))
+    flat = List.flatten(pipeline)
+    result = Enum.take_while(flat, &(!match_phase?(phase, &1)))
 
     case result do
-      ^pipeline ->
+      ^flat ->
         raise RuntimeError, "Could not find phase #{phase}"
 
       _ ->
@@ -320,8 +319,9 @@ defmodule Absinthe.Pipeline do
   """
   @spec upto(t, phase_config_t) :: t
   def upto(pipeline, phase) do
-    beginning = before(pipeline, phase)
-    item = get_in(pipeline, [Access.at(length(beginning))])
+    flat = List.flatten(pipeline)
+    beginning = before(flat, phase)
+    item = Enum.at(flat, length(beginning))
     beginning ++ [item]
   end
 
@@ -358,8 +358,10 @@ defmodule Absinthe.Pipeline do
   """
   @spec insert_before(t, Phase.t(), phase_config_t | [phase_config_t]) :: t
   def insert_before(pipeline, phase, additional) do
-    beginning = before(pipeline, phase)
-    beginning ++ List.wrap(additional) ++ (pipeline -- beginning)
+    flat = List.flatten(pipeline)
+    beginning = before(flat, phase)
+    {_prefix, rest} = Enum.split(flat, length(beginning))
+    beginning ++ List.wrap(additional) ++ rest
   end
 
   @doc """
@@ -381,8 +383,10 @@ defmodule Absinthe.Pipeline do
   """
   @spec insert_after(t, Phase.t(), phase_config_t | [phase_config_t]) :: t
   def insert_after(pipeline, phase, additional) do
-    beginning = upto(pipeline, phase)
-    beginning ++ List.wrap(additional) ++ (pipeline -- beginning)
+    flat = List.flatten(pipeline)
+    beginning = upto(flat, phase)
+    {_prefix, rest} = Enum.split(flat, length(beginning))
+    beginning ++ List.wrap(additional) ++ rest
   end
 
   @doc """
